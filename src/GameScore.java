@@ -4,29 +4,54 @@ import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Dictionary;
-import java.util.Hashtable;
-import java.util.Scanner;
+import java.util.*;
 import java.io.*;
 import java.nio.file.*;
 
 public class GameScore {
-    public Hashtable<String, Integer> score;
+    public Hashtable<String, List<Integer>> score;
 
     private Path pathname = Paths.get("./ScoreSave.txt");
     private File file = pathname.toFile();
 
-    public void updateScore(String nickname, int points) {
+    public void updateScore(String nickname, int points, int level) {
         if(score.containsKey(nickname)) {
-            int current = score.getOrDefault(nickname, 0);
+            List<Integer> all_scores = score.get(nickname);
+            int current = all_scores.get(level-1);
             if (points < current) {
                 System.out.println(java.text.MessageFormat.format("Congratulations {0}! Your new highscore is {1}!", nickname, points));
-                score.put(nickname, points);
+                all_scores.set(level-1, points);
+                score.put(nickname, all_scores);
             }
         } else {
             System.out.println(java.text.MessageFormat.format("Congratulations {0}! Your first highscore is {1}!", nickname, points));
-            score.put(nickname, points);
+            List<Integer> all_scores = new ArrayList<>(Arrays.asList(0,0,0,0,0,0,0,0,0));
+            all_scores.set(level-1, points);
+            score.put(nickname, all_scores);
         }
+        saveScores();
+    }
+
+    public void updateTournament(int level, Map<String, Boolean> results) {
+        for(String key : results.keySet()) {
+            List<Integer> all_scores;
+            if(score.containsKey(key)) all_scores = score.get(key);
+            else all_scores = new ArrayList<>(Arrays.asList(0,0,0,0,0,0,0,0,0));
+            int position;
+            int val;
+            if (!results.get(key)) {
+                position = 2 + level * 2;
+                val = all_scores.get(position);
+                all_scores.set(position, val + 1);
+                score.put(key, all_scores);
+            } else {
+                position = 1 + level * 2;
+                val = all_scores.get(position);
+                all_scores.set(position, val + 1);
+                score.put(key, all_scores);
+            }
+        }
+        System.out.println("Scores have been updated");
         saveScores();
     }
 
@@ -69,18 +94,23 @@ public class GameScore {
 
                 if (readline.isEmpty()) continue;
 
-                // separating nickname and score
+                // separating nickname and scores
                 String[] parts = readline.split("\\s+");
-                if (parts.length == 2) {
+                if (parts.length == 10) {
+                    List<Integer> temp = new ArrayList<>(Arrays.asList(0,0,0,0,0,0,0,0,0));
                     String nickname = parts[0];
-                    try {
-                        int value = Integer.parseInt(parts[1]);
-                        score.put(nickname, value);
-                    } catch (NumberFormatException e) {
-                        System.err.println("Invalid score format: " + readline);
+                    temp = new ArrayList<>();
+                    for(int i=1; i<10; i++) {
+                        try {
+                            int value = Integer.parseInt(parts[i]);
+                            temp.add(value);
+                        } catch (NumberFormatException e) {
+                            System.err.println("Invalid score format: " + readline);
+                        }
                     }
+                    score.put(nickname, temp);
                 } else {
-                    System.err.println("Invalid line format: " + readline);
+                    System.err.println("Invalid line format: " + readline + " element count " + parts.length);
                 }
             }
             filereader.close();
@@ -93,8 +123,10 @@ public class GameScore {
     public void saveScores() {
         try (PrintWriter filewriter = new PrintWriter(file)) {
             for (String nickname : score.keySet()) {
-                int value = score.get(nickname);
-                String writeline = nickname + " " + value;
+                //int value = score.get(nickname);
+                //String writeline = nickname + " " + value;
+                String writeline = java.text.MessageFormat.format("{0} {1} {2} {3} {4} {5} {6} {7} {8} {9}",
+                        nickname, score.get(nickname).get(0), score.get(nickname).get(1), score.get(nickname).get(2), score.get(nickname).get(3), score.get(nickname).get(4), score.get(nickname).get(5), score.get(nickname).get(6), score.get(nickname).get(7), score.get(nickname).get(8));
                 filewriter.println(writeline);
             }
         } catch (IOException e) {
@@ -103,6 +135,12 @@ public class GameScore {
     }
 
     public void showScores() {
-        System.out.println(score + "\n");
+        //System.out.println(score + "\n");
+        for(String key : score.keySet()) {
+            List<Integer> row = score.get(key);
+            System.out.println(java.text.MessageFormat.format("Player {0}:", key));
+            System.out.println(java.text.MessageFormat.format("Single player - Easy {0} turns - Medium {1} turns - Hard {2}", row.get(0), row.get(1), row.get(2)));
+            System.out.println(java.text.MessageFormat.format("Multi player - Easy {0} wins {1} loses - Medium {2} wins {3} loses - Hard {4} wins {5} loses:", row.get(3), row.get(4), row.get(5), row.get(6), row.get(7), row.get(8)));
+        }
     }
 }
