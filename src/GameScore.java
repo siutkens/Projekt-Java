@@ -6,7 +6,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
 import java.io.*;
-import java.nio.file.*;
 
 public class GameScore {
     public Hashtable<String, List<Integer>> score;
@@ -25,31 +24,36 @@ public class GameScore {
             }
         } else {
             System.out.println(java.text.MessageFormat.format("Congratulations {0}! Your first highscore is {1}!", nickname, points));
-            List<Integer> all_scores = new ArrayList<>(Arrays.asList(0,0,0,0,0,0,0,0,0));
+            List<Integer> all_scores = new ArrayList<>(Arrays.asList(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0));
             all_scores.set(level-1, points);
             score.put(nickname, all_scores);
         }
         saveScores();
     }
 
-    public void updateTournament(int level, Map<String, Boolean> results) {
+    public void updateTournament(boolean dual, int level, Map<String, Boolean> results) {
         for(String key : results.keySet()) {
             List<Integer> all_scores;
             if(score.containsKey(key)) all_scores = score.get(key);
-            else all_scores = new ArrayList<>(Arrays.asList(0,0,0,0,0,0,0,0,0));
+            else all_scores = new ArrayList<>(Arrays.asList(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0));
             int position;
             int val;
-            if (!results.get(key)) {
-                position = 2 + level * 2;
-                val = all_scores.get(position);
-                all_scores.set(position, val + 1);
-                score.put(key, all_scores);
+            if(dual) {
+                if (results.get(key)) {
+                    position = 2 + level * 2;
+                } else {
+                    position = 3 + level * 2;
+                }
             } else {
-                position = 1 + level * 2;
-                val = all_scores.get(position);
-                all_scores.set(position, val + 1);
-                score.put(key, all_scores);
+                if (results.get(key)) {
+                    position = 10 + level * 2;
+                } else {
+                    position = 11 + level * 2;
+                }
             }
+            val = all_scores.get(position);
+            all_scores.set(position, val + 1);
+            score.put(key, all_scores);
         }
         System.out.println("Scores have been updated");
         saveScores();
@@ -96,11 +100,11 @@ public class GameScore {
 
                 // separating nickname and scores
                 String[] parts = readline.split("\\s+");
-                if (parts.length == 10) {
-                    List<Integer> temp = new ArrayList<>(Arrays.asList(0,0,0,0,0,0,0,0,0));
+                if (parts.length == 21) {
+                    List<Integer> temp = new ArrayList<>(Arrays.asList(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0));
                     String nickname = parts[0];
                     temp = new ArrayList<>();
-                    for(int i=1; i<10; i++) {
+                    for(int i=1; i<21; i++) {
                         try {
                             int value = Integer.parseInt(parts[i]);
                             temp.add(value);
@@ -123,10 +127,12 @@ public class GameScore {
     public void saveScores() {
         try (PrintWriter filewriter = new PrintWriter(file)) {
             for (String nickname : score.keySet()) {
-                //int value = score.get(nickname);
-                //String writeline = nickname + " " + value;
-                String writeline = java.text.MessageFormat.format("{0} {1} {2} {3} {4} {5} {6} {7} {8} {9}",
-                        nickname, score.get(nickname).get(0), score.get(nickname).get(1), score.get(nickname).get(2), score.get(nickname).get(3), score.get(nickname).get(4), score.get(nickname).get(5), score.get(nickname).get(6), score.get(nickname).get(7), score.get(nickname).get(8));
+                String writeline = java.text.MessageFormat.format("{0} {1} {2} {3} {4} {5} {6} {7} {8} {9} {10} {11} {12} {13} {14} {15} {16} {17} {18} {19} {20}",
+                        nickname, score.get(nickname).get(0), score.get(nickname).get(1), score.get(nickname).get(2), score.get(nickname).get(3),
+                        score.get(nickname).get(4), score.get(nickname).get(5), score.get(nickname).get(6), score.get(nickname).get(7), score.get(nickname).get(8),
+                        score.get(nickname).get(9), score.get(nickname).get(10), score.get(nickname).get(11), score.get(nickname).get(12), score.get(nickname).get(13),
+                        score.get(nickname).get(14), score.get(nickname).get(15), score.get(nickname).get(16), score.get(nickname).get(17), score.get(nickname).get(18),
+                        score.get(nickname).get(19));
                 filewriter.println(writeline);
             }
         } catch (IOException e) {
@@ -135,12 +141,12 @@ public class GameScore {
     }
 
     public void showScores() {
-        //System.out.println(score + "\n");
         for(String key : score.keySet()) {
             List<Integer> row = score.get(key);
             System.out.println(java.text.MessageFormat.format("Player {0}:", key));
-            System.out.println(java.text.MessageFormat.format("Single player - Easy {0} turns - Medium {1} turns - Hard {2}", row.get(0), row.get(1), row.get(2)));
-            System.out.println(java.text.MessageFormat.format("Multi player - Easy {0} wins {1} loses - Medium {2} wins {3} loses - Hard {4} wins {5} loses:", row.get(3), row.get(4), row.get(5), row.get(6), row.get(7), row.get(8)));
+            System.out.println(java.text.MessageFormat.format("Single player - Easy {0} turns - Medium {1} turns - Hard {2} turns - Advanced {3} turns", row.get(0), row.get(1), row.get(2), row.get(3)));
+            System.out.println(java.text.MessageFormat.format("Dual player - Easy {0} wins {1} loses - Medium {2} wins {3} loses - Hard {4} wins {5} loses - Advanced {6} wins {7} loses", row.get(4), row.get(5), row.get(6), row.get(7), row.get(8), row.get(9), row.get(10), row.get(11)));
+            System.out.println(java.text.MessageFormat.format("Multi player - Easy {0} wins {1} loses - Medium {2} wins {3} loses - Hard {4} wins {5} loses - Advanced {6} wins {7} loses", row.get(12), row.get(13), row.get(14), row.get(15), row.get(16), row.get(17), row.get(18), row.get(19)));
         }
     }
 }

@@ -32,29 +32,30 @@ public class Main {
     public static void main(String[] args) throws FileNotFoundException {
         boolean continue_game = true;
         while (continue_game) {
-            //System.out.println("Hello World!");
             GameScore game = new GameScore();
             game.loadScores();
 
-            // Scanner is a reader object, he use System.in package
             Scanner scan = new Scanner(System.in);
+            System.out.print("How many players are going to log in: ");
+            int player_count = scan.nextInt();
 
-            // System.out is writer object, he can write any use print
-            // or print any and close line use println
-            System.out.print("LOGIN\n");
-            System.out.print("What is your name: ");
+            Player[] players = new Player[player_count + 1];
+            for(int i=0; i<player_count; i++) {
+                System.out.print("LOGIN\n");
+                System.out.print("What is your name: ");
+                String name = scan.nextLine();
 
-            // nextLine() is Scanner method reading any what you write
-            String name = scan.nextLine();
+                System.out.print("What is your last name: ");
+                String lastname = scan.nextLine();
 
-            System.out.print("What is your last name: ");
-            String lastname = scan.nextLine();
+                System.out.print("What is your nickname: ");
+                String nickname = scan.nextLine();
 
-            System.out.print("What is your nickname: ");
-            String nickname = scan.nextLine();
-
-            Player newPlayer = new Player(name, lastname, nickname);
-            if (!newPlayer.gameMenu(game)) continue_game = false;
+                players[i] = new Player(name, lastname, nickname, false);
+            }
+            players[player_count] = new Player("bot", "bot", "bot", true);
+            GameLibrary library = new GameLibrary();
+            if (!library.gameMenu(game, players, 0)) continue_game = false;
         }
         //int score = newPlayer.guessTheNumber();
         //game.updateScore(nickname, score);
