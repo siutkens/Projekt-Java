@@ -11,6 +11,7 @@ import java.util.Scanner;
 public class Player extends Person{
     private String nickname;
     public boolean IAmBot = false;
+    public int specialTitle = 0;
 
     public String ShowNickname() {
         return this.nickname;

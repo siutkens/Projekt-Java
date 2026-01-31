@@ -52,6 +52,7 @@ public class Main {
                 String nickname = scan.nextLine();
 
                 players[i] = new Player(name, lastname, nickname, false);
+                players[i].specialTitle=game.isTitleHolder(players[i].ShowNickname());
             }
             players[player_count] = new Player("bot", "bot", "bot", true);
             GameLibrary library = new GameLibrary();
